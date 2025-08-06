@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR Gemini Upload</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; }
+        label { display: block; margin: 10px 0 5px; font-weight: bold; }
+        input[type="file"] { width: 100%; padding: 8px; margin-bottom: 10px; }
+        button { padding: 10px 20px; margin-right: 10px; border: none; cursor: pointer; background-color: #4CAF50; color: white; }
+        #resetBtn { background-color: #f44336; }
+        #result { margin-top: 20px; padding: 10px; border: 1px solid #ccc; white-space: pre-wrap; background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+    <h2>OCR Gemini Upload</h2>
+    <form id="ocrForm" method="POST" action="/api/ocr/" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="image">Chọn ảnh bảng điểm:</label>
+        <input type="file" id="image" name="image" accept="image/*" required>
+        <button type="submit">Upload và Xử lý</button>
+        <button type="button" id="resetBtn">Reset</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('ocrForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const response = await fetch('/api/ocr/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            });
+            const data = await response.json();
+            const resultDiv = document.getElementById('result');
+            if (response.ok) {
+                resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } else {
+                resultDiv.innerHTML = `<p>Error: ${data.error || JSON.stringify(data)}</p>`;
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('ocrForm').reset();
+            document.getElementById('result').innerHTML = '';
+        });
+    </script>
+</body>
+</html>
